@@ -7,7 +7,7 @@ const SECRET_KEY = 'your-secret-key-change-this';
 // Register endpoint
 router.post('/register', async (req, res) => {
   try {
-    const { email, password } = req.body;
+    const { email, password, user_type} = req.body;
     if (!email || !password) {
       return res.status(400).json({ error: 'Please fill all fields' });
     }
@@ -24,8 +24,8 @@ router.post('/register', async (req, res) => {
     }
     const hashedPassword = await bcrypt.hash(password, 10);
     const result = db.prepare(
-      'INSERT INTO users (email, password) VALUES (?, ?)'
-    ).run(email, hashedPassword);
+      'INSERT INTO users (email, password, user_type) VALUES (?, ?, ?)'
+    ).run(email, hashedPassword, user_type);
     res.json({ 
       message: 'Registration successful!',
       userId: result.lastInsertRowid 
@@ -64,7 +64,7 @@ router.post('/login', async (req, res) => {
     res.json({ 
       message: 'Login successful!',
       token: token, 
-      user: { id: user.id, email: user.email }
+      user: { id: user.id, email: user.email, role: user.user_type }
     });
   } catch (err) {
     console.error(err);
