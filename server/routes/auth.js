@@ -4,10 +4,10 @@ const jwt = require('jsonwebtoken');
 const db = require('../database');
 const router = express.Router();
 const SECRET_KEY = 'your-secret-key-change-this';
-// Register endpoint
+
 router.post('/register', async (req, res) => {
   try {
-    const { email, password, user_type} = req.body;
+    const { email, password, user_type, nickname } = req.body;
     if (!email || !password) {
       return res.status(400).json({ error: 'Please fill all fields' });
     }
@@ -24,8 +24,8 @@ router.post('/register', async (req, res) => {
     }
     const hashedPassword = await bcrypt.hash(password, 10);
     const result = db.prepare(
-      'INSERT INTO users (email, password, user_type) VALUES (?, ?, ?)'
-    ).run(email, hashedPassword, user_type);
+      'INSERT INTO users (email, password, user_type, nickname) VALUES (?, ?, ?, ?)'
+    ).run(email, hashedPassword, user_type, nickname);
     res.json({ 
       message: 'Registration successful!',
       userId: result.lastInsertRowid 
@@ -35,7 +35,7 @@ router.post('/register', async (req, res) => {
     res.status(500).json({ error: 'Server error' });
   }
 });
-// Login endpoint
+
 router.post('/login', async (req, res) => {
   try {
     const { email, password } = req.body;
@@ -64,7 +64,7 @@ router.post('/login', async (req, res) => {
     res.json({ 
       message: 'Login successful!',
       token: token, 
-      user: { id: user.id, email: user.email, role: user.user_type }
+      user: { id: user.id, email: user.email, role: user.user_type, nickname: user.nickname }
     });
   } catch (err) {
     console.error(err);

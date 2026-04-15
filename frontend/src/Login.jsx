@@ -8,9 +8,9 @@ function Login({ onClose, onLoginSuccess }) {
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
   
-  // NEW: State for user role selection
-  const [userType, setUserType] = useState('customer'); 
   
+  const [userType, setUserType] = useState('customer');
+  const [nickname, setNickname] = useState('');
   const [showPassword, setShowPassword] = useState(false);
 
   const handleSubmit = async (e) => {
@@ -26,7 +26,8 @@ function Login({ onClose, onLoginSuccess }) {
         { 
           email, 
           password, 
-          user_type: userType // NEW: Sending the role to the backend
+          user_type: userType, 
+          nickname: isLogin ? undefined : nickname
         }
       );
 
@@ -34,7 +35,6 @@ function Login({ onClose, onLoginSuccess }) {
         localStorage.setItem('token', res.data.token);
         localStorage.setItem('user', JSON.stringify(res.data.user));
         alert('Login successful!');
-        // Pass the full user data (including role) back to App.jsx
         if (onLoginSuccess) onLoginSuccess(res.data); 
       } else {
         alert('Registration successful! Please login.');
@@ -90,19 +90,32 @@ function Login({ onClose, onLoginSuccess }) {
             </button>
           </div>
 
-          {/* STEP 3: Role Selection Dropdown (Only shows on Registration) */}
           {!isLogin && (
-            <div>
-              <label className='block text-sm font-medium text-gray-700 mb-1'>I am a...</label>
-              <select 
-                value={userType} 
-                onChange={(e) => setUserType(e.target.value)}
-                className='w-full p-3 border rounded-lg bg-white focus:ring-2 focus:ring-green-500 outline-none'
-              >
-                <option value="customer">Customer (I want to buy)</option>
-                <option value="producer">Producer (I want to sell)</option>
-              </select>
-            </div>
+            <>
+              <div>
+                <label className='block text-sm font-medium text-gray-700 mb-1'>Nickname/Company</label>
+                <input 
+                  type="text"
+                  placeholder="What is your name or company called?"
+                  value={nickname}
+                  onChange={(e) => setNickname(e.target.value)}
+                  required={!isLogin} 
+                  className='w-full p-3 border rounded-lg focus:ring-2 focus:ring-green-600 outline-none'
+                />
+              </div>
+
+              <div>
+                <label className='block text-sm font-medium text-gray-700 mb-1'>I am a...</label>
+                <select 
+                  value={userType} 
+                  onChange={(e) => setUserType(e.target.value)}
+                  className='w-full p-3 border rounded-lg bg-white focus:ring-2 focus:ring-green-600 outline-none'
+                >
+                  <option value="customer">Customer (I want to buy)</option>
+                  <option value="producer">Producer (I want to sell)</option>
+                </select>
+              </div>
+            </>
           )}
 
           <button 
